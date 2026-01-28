@@ -151,7 +151,7 @@ class Preprocessor(object):
         ################################################################
 
         # Set events as events
-        events = torch.tensor(data['event'].to_numpy(copy=True), dtype=torch.long)
+        events = torch.Tensor(data['event'].values).to(torch.long)
 
         # Set context full of NO_EVENTs
         context = torch.full(
@@ -161,10 +161,10 @@ class Preprocessor(object):
 
         # Set labels if given
         if labels.ndim:
-            labels = torch.tensor(np.asarray(labels), dtype=torch.long)
+            labels = torch.Tensor(labels).to(torch.long)
         # Set labels if contained in data
         elif 'label' in data.columns:
-            labels = torch.tensor(data['label'].to_numpy(copy=True), dtype=torch.long)
+            labels = torch.Tensor(data['label'].values).to(torch.long)
         # Otherwise set labels to None
         else:
             labels = None
@@ -184,9 +184,9 @@ class Preprocessor(object):
         # Group by machine
         for machine, events_ in machine_grouped:
             # Get indices, timestamps and events
-            indices    = torch.tensor(events_.index.to_numpy(copy=True), dtype=torch.long)
-            timestamps = events_['timestamp'].to_numpy(copy=False)
-            events_    = events_['event'].to_numpy(copy=False)
+            indices    = events_.index.values
+            timestamps = events_['timestamp'].values
+            events_    = events_['event'].values
 
             # Initialise context for single machine
             machine_context = np.full(
@@ -211,7 +211,7 @@ class Preprocessor(object):
                 )
 
             # Convert to torch Tensor
-            machine_context = torch.tensor(machine_context, dtype=torch.long)
+            machine_context = torch.Tensor(machine_context).to(torch.long)
             # Add machine_context to context
             context[indices] = machine_context
 
